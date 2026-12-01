@@ -1,0 +1,34 @@
+from deployment import Stepper_deployer 
+from sensors import Ultrasonic
+from lights import Lights
+from motors import Motors
+from navigation import Navigation
+import time
+
+stepper = Stepper_deployer()
+ultra = Ultrasonic()
+led = Lights()
+motors = Motors()
+nav = Navigation(motors)
+
+
+while True:
+    ultra.update()
+    ultra._check_landing()
+    if not ultra.landed:
+        print("Not landed")
+
+    if ultra.landed and not stepper.isready:
+        print("Landed, proceeding with extension")
+        stepper.full_extend()
+
+    if stepper.isready:
+        print("Finished extension, Start Search")
+        nav.search()
+        
+
+    time.sleep_ms(100)
+
+time.sleep_ms(2000)
+led.off()
+print("Changing state into searching")

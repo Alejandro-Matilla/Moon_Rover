@@ -10,6 +10,7 @@ from deployment import Stepper_deployer
 from lights import Lights
 from camera import Camera
 from initialize import mission_started
+import time
 
 WAITING = 0
 DEPLOYING = 1
@@ -29,11 +30,6 @@ deployment = Stepper_deployer()
 lights = Lights(False)
 navigation = Navigation(motors)
 camera = Camera()
-# navigation = Navigation(motors)
-# deployment = Deployment(...)
-# sensors = Sensors(...)
-# camera = CameraComm(...)
-# lights = Lighting(...)
 
 def update_mission():
     global state
@@ -43,8 +39,7 @@ def update_mission():
             state = DEPLOYING
 
     elif state == DEPLOYING:
-        altitude = ultrasonic.update()
-        
+        ultrasonic.update()
 
         if ultrasonic.landed:
             state = LANDED
@@ -69,7 +64,7 @@ def update_mission():
             motors.stop()
             state = SEARCHING
 
-        elif navigation.align(camera.tag["x"]): # This throws an error because it is initialized as None
+        # elif navigation.align(camera.tag["x"]): # This throws an error because it is initialized as None
             state = APPROACHING
 
     elif state == APPROACHING:
@@ -89,4 +84,5 @@ def update_mission():
 
 while True:
     update_mission()
+    time.sleep(0.2)
         
